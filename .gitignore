@@ -1,0 +1,29 @@
+# macOS
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Large shapefiles (users download from census.gov)
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.sbn
+*.sbx
+*.shp.xml
+*.zip
+
+# Large raw data: add any file over 50 MB here, e.g.
+# data/PLACES__Census_Tract_Data*.csv
+# data/*.xlsx
+data/PLACE _Census_tract_data_2025.csv
+data/PLACES__Census_Tract_Data_(GIS_Friendly_Format).csv
+data/PLACES__Census_Tract_Data_(GIS_Friendly_Format).xlsx
