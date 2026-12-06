@@ -82,7 +82,7 @@
   }
 
   function showEmpty() {
-    $("#detail").innerHTML = `<div class="empty"><h2>Click a county on the map</h2><p>You’ll see every census tract in it: the risk class the model predicts, how confident it is, and whether the tract is an <b>emerging hotspot</b>, meaning its current data looks low risk but the model expects it to be higher.</p></div>`;
+    $("#detail").innerHTML = `<div class="empty"><h2>Click a county</h2></div>`;
   }
 
   async function pickCounty(id) {
@@ -113,18 +113,18 @@
         <div><b>${fmt(rows.length)}</b><span>tracts</span></div>
       </div>
       <div class="sort" role="group" aria-label="Sort tracts">Sort by
-        <button type="button" data-s="risk" aria-pressed="${sortBy === "risk"}">Chance of high risk</button>
+        <button type="button" data-s="risk" aria-pressed="${sortBy === "risk"}">Risk</button>
         <button type="button" data-s="pop" aria-pressed="${sortBy === "pop"}">Population</button>
-        <button type="button" data-s="id" aria-pressed="${sortBy === "id"}">Tract number</button>
+        <button type="button" data-s="id" aria-pressed="${sortBy === "id"}">Tract</button>
       </div>
       <ul class="tracts">${sorted.slice(0, showAll ? sorted.length : 100).map((r) => {
         const isHot = r[1] === 0 && r[2] >= 1;
         const agree = r[1] === r[2];
         return `<li class="tract">
-          <span><span class="name">${tractName(r[0])}</span>${isHot ? '<span class="hot">Emerging hotspot</span>' : ""}<br><span class="pop">${fmt(r[6])} people</span></span>
+          <span><span class="name">${tractName(r[0])}</span>${isHot ? '<span class="hot" title="Low risk now, predicted higher">Emerging hotspot</span>' : ""}<br><span class="pop">${fmt(r[6])} people</span></span>
           <span class="chip c${r[2]}" title="Predicted class">${CLASS[r[2]]}</span>
           <span class="probs" title="Model confidence: low ${Math.round(r[3] * 100)}%, medium ${Math.round(r[4] * 100)}%, high ${Math.round(r[5] * 100)}%"><i style="flex:${r[3]}"></i><i style="flex:${r[4]}"></i><i style="flex:${r[5]}"></i></span>
-          <span class="note">${Math.round(r[5] * 100)}% chance of high risk. Current data says ${CLASS[r[1]].toLowerCase()}${agree ? ", same as the prediction" : ""}.</span>
+          <span class="note">${Math.round(r[5] * 100)}% high · now ${CLASS[r[1]].toLowerCase()}</span>
         </li>`; }).join("")}</ul>${!showAll && sorted.length > 100 ? `<button type="button" class="more">Show all ${fmt(sorted.length)} tracts</button>` : ""}`;
     const more = $("#detail .more"); if (more) more.addEventListener("click", () => { showAll = true; renderCounty(); });
     $("#detail").querySelectorAll(".sort button").forEach((b) => b.addEventListener("click", () => { sortBy = b.dataset.s; renderCounty(); }));

@@ -11,11 +11,7 @@
 </head>
 <body>
 <header class="top">
-  <div>
-    <h1>Chronic disease risk, tract by tract</h1>
-    <p>Our model combined nine chronic conditions from the CDC’s PLACES data into one risk class (low, medium or high) for every census tract. Pick a state, then a county, to see what it predicts for each neighborhood.</p>
-  </div>
-  <p class="by">A project by <a href="https://munakandel.com.np">Muna Kandel</a> and Siyapze Ngongo Mafeu Pousseu. <a href="https://github.com/munakandel/Chronic-disease-Risk-Mapping">Code and data</a></p>
+  <h1>Chronic disease risk by census tract</h1>
 </header>
 
 <main>
@@ -36,7 +32,7 @@
       <div class="tip" id="tip" hidden></div>
     </div>
     <div class="legend">
-      <span>Share of tracts predicted high risk</span>
+      <span>High-risk tracts</span>
       <span class="ramp"><i style="background:#F6E7EA"></i><i style="background:#EBC0C8"></i><i style="background:#DC8C9B"></i><i style="background:#C85A6E"></i><i style="background:#A8304A"></i><i style="background:#6E1A2C"></i></span>
       <span>0% to 60%+</span>
       <span class="gray"><i></i>Not in the modeled data</span>
@@ -45,17 +41,13 @@
 
   <section class="detail" id="detail">
     <div class="empty">
-      <h2>Click a county on the map</h2>
-      <p>You’ll see every census tract in it: the risk class the model predicts, how confident it is, and whether the tract is an <b>emerging hotspot</b>, meaning its current data looks low risk but the model expects it to be higher.</p>
+      <h2>Click a county</h2>
+      
     </div>
   </section>
 
-  <section class="about">
-    <h2>How the risk classes were made</h2>
-    <p>For each tract, nine conditions (diabetes, obesity, high blood pressure, coronary heart disease, COPD, asthma, cancer, high cholesterol and depression) were each scored 0, 1 or 2 by national percentile and added up into a Chronic Disease Index from 0 to 18. Low is 0 to 5, medium is 6 to 12, and high is 13 to 18. A gradient boosting model in SAS® Viya then learned to predict the class from health behaviors and social factors, reaching an AUC of 0.977 on held-out tracts.</p>
-    <p class="small">Data: CDC PLACES census tract data, 2025 release. Kentucky and Pennsylvania are not in the modeled data. Predictions are for research and planning, not for individual medical decisions.</p>
-  </section>
 </main>
+<footer class="foot">Data: CDC PLACES 2025 · Not medical advice · <a href="https://munakandel.com.np">Muna Kandel</a> &amp; Siyapze Ngongo Mafeu Pousseu · <a href="https://github.com/munakandel/Chronic-disease-Risk-Mapping">Code</a></footer>
 
 <script src="topojson-client.min.js"></script>
 <script src="app.js"></script>
