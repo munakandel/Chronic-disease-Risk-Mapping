@@ -66,8 +66,8 @@
       Object.values(paths).forEach((p) => p.classList.remove("dim"));
       input.disabled = true; input.value = ""; input.placeholder = "Choose a state first";
       const tot = Object.values(states).reduce((a, s) => ({ t: a.t + s.tracts, h: a.h + s.high, x: a.x + s.hot }), { t: 0, h: 0, x: 0 });
-      $("#summary").innerHTML = `<b>${fmt(tot.t)}</b> tracts, <b>${Math.round((tot.h / tot.t) * 100)}%</b> predicted high risk, <b>${fmt(tot.x)}</b> emerging hotspots`;
-      if (!keepCounty) location.hash = "";
+      $("#summary").innerHTML = `United States: <b>${fmt(tot.t)}</b> neighborhoods, <b>${Math.round((tot.h / tot.t) * 100)}%</b> at high risk`;
+      if (!keepCounty) { location.hash = ""; showEmpty(); }
       return;
     }
     stateData = await loadState(ab);
@@ -75,14 +75,23 @@
     Object.entries(paths).forEach(([id, p]) => p.classList.toggle("dim", !id.startsWith(fp)));
     zoomTo(ids);
     const s = states[ab];
-    $("#summary").innerHTML = `${esc(STATES[fp][1])}: <b>${fmt(s.tracts)}</b> tracts, <b>${Math.round((s.high / s.tracts) * 100)}%</b> predicted high risk, <b>${fmt(s.hot)}</b> emerging hotspots`;
+    $("#summary").innerHTML = `${esc(STATES[fp][1])}: <b>${fmt(s.tracts)}</b> neighborhoods, <b>${Math.round((s.high / s.tracts) * 100)}%</b> at high risk`;
     list.innerHTML = Object.keys(stateData.counties).map((c) => `<option value="${esc(nameOf[c] || c)}"></option>`).sort().join("");
-    input.disabled = false; input.placeholder = "Type or pick a county"; input.value = "";
+    input.disabled = false; input.placeholder = "Type a county name"; input.value = "";
     if (!keepCounty) { location.hash = ab; showEmpty(); }
   }
 
   function showEmpty() {
-    $("#detail").innerHTML = `<div class="empty"><h2>Click a county</h2></div>`;
+    $("#detail").innerHTML = `<div class="empty">
+      <h2>${stateData ? "Now click a county on the map" : "Pick a state, or try one of these"}</h2>
+      <div class="try">${[["48201", "Harris County, TX"], ["17031", "Cook County, IL"], ["06037", "Los Angeles County, CA"], ["48245", "Jefferson County, TX"]].filter(([id]) => counties[id]).map(([id, n]) => `<button type="button" data-id="${id}">${n}</button>`).join("")}</div>
+      <h3>How to read the results</h3>
+      <ul class="key">
+        <li><span class="chip c0">Low</span><span class="chip c1">Medium</span><span class="chip c2">High</span><span>Predicted risk for the neighborhood</span></li>
+        <li><span class="probs demo"><i style="flex:.15"></i><i style="flex:.25"></i><i style="flex:.6"></i></span><span>How sure the model is about each level</span></li>
+        <li><span class="hot">Emerging hotspot</span><span>Looks low risk today, but the model expects it to rise</span></li>
+      </ul>
+    </div>`;
   }
 
   async function pickCounty(id) {
@@ -106,11 +115,11 @@
     const sorted = rows.slice().sort(sortBy === "risk" ? (a, b) => b[5] - a[5] : sortBy === "pop" ? (a, b) => b[6] - a[6] : (a, b) => a[0].localeCompare(b[0]));
     const tractName = (code) => { const n = parseInt(code.slice(0, 4), 10), d = code.slice(4); return `Tract ${n}${d === "00" ? "" : "." + d}`; };
     $("#detail").innerHTML = `
-      <div class="county-head"><h2>${esc(name)} County, ${esc(st)}</h2><p>${fmt(rows.length)} census tracts, about ${fmt(pop)} people</p></div>
+      <div class="county-head"><h2>${esc(name)} County, ${esc(st)}</h2><p>${fmt(rows.length)} neighborhoods (census tracts), about ${fmt(pop)} people</p></div>
       <div class="stats">
-        <div><b>${Math.round((high / rows.length) * 100)}%</b><span>tracts predicted high risk</span></div>
+        <div><b>${Math.round((high / rows.length) * 100)}%</b><span>of neighborhoods at high risk</span></div>
         <div><b>${hot}</b><span>emerging hotspots</span></div>
-        <div><b>${fmt(rows.length)}</b><span>tracts</span></div>
+        <div><b>${fmt(pop)}</b><span>people</span></div>
       </div>
       <div class="sort" role="group" aria-label="Sort tracts">Sort by
         <button type="button" data-s="risk" aria-pressed="${sortBy === "risk"}">Risk</button>
@@ -124,7 +133,7 @@
           <span><span class="name">${tractName(r[0])}</span>${isHot ? '<span class="hot" title="Low risk now, predicted higher">Emerging hotspot</span>' : ""}<br><span class="pop">${fmt(r[6])} people</span></span>
           <span class="chip c${r[2]}" title="Predicted class">${CLASS[r[2]]}</span>
           <span class="probs" title="Model confidence: low ${Math.round(r[3] * 100)}%, medium ${Math.round(r[4] * 100)}%, high ${Math.round(r[5] * 100)}%"><i style="flex:${r[3]}"></i><i style="flex:${r[4]}"></i><i style="flex:${r[5]}"></i></span>
-          <span class="note">${Math.round(r[5] * 100)}% high · now ${CLASS[r[1]].toLowerCase()}</span>
+          <span class="note">${Math.round(r[5] * 100)}% chance of high risk · today's data: ${CLASS[r[1]].toLowerCase()}</span>
         </li>`; }).join("")}</ul>${!showAll && sorted.length > 100 ? `<button type="button" class="more">Show all ${fmt(sorted.length)} tracts</button>` : ""}`;
     const more = $("#detail .more"); if (more) more.addEventListener("click", () => { showAll = true; renderCounty(); });
     $("#detail").querySelectorAll(".sort button").forEach((b) => b.addEventListener("click", () => { sortBy = b.dataset.s; renderCounty(); }));
@@ -142,13 +151,14 @@
     const p = e.target.closest("path.c");
     if (!p || p.classList.contains("dim")) return hideTip();
     const id = p.dataset.id, c = counties[id], st = STATES[id.slice(0, 2)];
-    tip.innerHTML = `<b>${esc(nameOf[id])}${st ? ", " + st[0] : ""}</b><br>` + (c ? `${Math.round(c[1] * 100)}% of ${fmt(c[0])} tracts predicted high risk` : "Not in the modeled data");
+    tip.innerHTML = `<b>${esc(nameOf[id])}${st ? ", " + st[0] : ""}</b><br>` + (c ? `${Math.round(c[1] * 100)}% of ${fmt(c[0])} neighborhoods at high risk<br><i>Click to see them</i>` : "Not in the modeled data");
     tip.hidden = false;
     const r = svg.parentNode.getBoundingClientRect();
     tip.style.left = Math.min(e.clientX - r.left + 14, r.width - tip.offsetWidth - 4) + "px";
     tip.style.top = Math.max(0, e.clientY - r.top - tip.offsetHeight - 10) + "px";
   });
   svg.addEventListener("pointerleave", hideTip);
+  $("#detail").addEventListener("click", (e) => { const b = e.target.closest("[data-id]"); if (b) pickCounty(b.dataset.id); });
   function hideTip() { tip.hidden = true; }
 
   // ---- start from the link, if it names a place (#TX or #TX/48201)

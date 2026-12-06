@@ -11,7 +11,13 @@
 </head>
 <body>
 <header class="top">
-  <h1>Chronic disease risk by census tract</h1>
+  <h1>Where is chronic disease risk highest?</h1>
+  <p class="lede">A machine-learning model predicts whether each US neighborhood is at low, medium or high risk of chronic disease. Darker counties on the map have more high-risk neighborhoods.</p>
+  <ol class="how" aria-label="How to use">
+    <li><b>1</b>Pick a state</li>
+    <li><b>2</b>Click a county</li>
+    <li><b>3</b>See each neighborhood's risk</li>
+  </ol>
 </header>
 
 <main>
@@ -32,18 +38,19 @@
       <div class="tip" id="tip" hidden></div>
     </div>
     <div class="legend">
-      <span>High-risk tracts</span>
+      <span>Share of neighborhoods at high risk</span>
       <span class="ramp"><i style="background:#F6E7EA"></i><i style="background:#EBC0C8"></i><i style="background:#DC8C9B"></i><i style="background:#C85A6E"></i><i style="background:#A8304A"></i><i style="background:#6E1A2C"></i></span>
       <span>0% to 60%+</span>
       <span class="gray"><i></i>Not in the modeled data</span>
     </div>
+    <details class="what">
+      <summary>What does “risk” mean?</summary>
+      <p>Each neighborhood (census tract) is scored on nine conditions: diabetes, obesity, high blood pressure, heart disease, COPD, asthma, cancer, high cholesterol and depression. The more of them that are common there compared with the rest of the country, the higher its risk. The model predicts this from health habits and social factors, and scores an AUC of 0.977 (1.0 is perfect) on neighborhoods it never saw during training.</p>
+    </details>
   </section>
 
   <section class="detail" id="detail">
-    <div class="empty">
-      <h2>Click a county</h2>
-      
-    </div>
+
   </section>
 
 </main>
