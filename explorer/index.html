@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chronic disease risk explorer · Muna Kandel</title>
+<meta name="description" content="Look up any U.S. county and see the model's predicted chronic disease risk for every census tract, from CDC PLACES data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M8 60V30a24 24 0 0 1 48 0v30z' fill='%23B3263E'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Chronic disease risk, tract by tract</h1>
+    <p>Our model combined nine chronic conditions from the CDC’s PLACES data into one risk class (low, medium or high) for every census tract. Pick a state, then a county, to see what it predicts for each neighborhood.</p>
+  </div>
+  <p class="by">A project by <a href="https://munakandel.com.np">Muna Kandel</a> and Siyapze Ngongo Mafeu Pousseu. <a href="https://github.com/munakandel/Chronic-disease-Risk-Mapping">Code and data</a></p>
+</header>
+
+<main>
+  <section class="controls" aria-label="Choose a place">
+    <label>State
+      <select id="state"><option value="">All states</option></select>
+    </label>
+    <label>County
+      <input id="county" list="county-list" placeholder="Choose a state first" disabled autocomplete="off">
+      <datalist id="county-list"></datalist>
+    </label>
+    <div class="summary" id="summary" aria-live="polite"></div>
+  </section>
+
+  <section class="map-card">
+    <div class="map-wrap">
+      <svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of counties shaded by the share of tracts predicted high risk"></svg>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <div class="legend">
+      <span>Share of tracts predicted high risk</span>
+      <span class="ramp"><i style="background:#F6E7EA"></i><i style="background:#EBC0C8"></i><i style="background:#DC8C9B"></i><i style="background:#C85A6E"></i><i style="background:#A8304A"></i><i style="background:#6E1A2C"></i></span>
+      <span>0% to 60%+</span>
+      <span class="gray"><i></i>Not in the modeled data</span>
+    </div>
+  </section>
+
+  <section class="detail" id="detail">
+    <div class="empty">
+      <h2>Click a county on the map</h2>
+      <p>You’ll see every census tract in it: the risk class the model predicts, how confident it is, and whether the tract is an <b>emerging hotspot</b>, meaning its current data looks low risk but the model expects it to be higher.</p>
+    </div>
+  </section>
+
+  <section class="about">
+    <h2>How the risk classes were made</h2>
+    <p>For each tract, nine conditions (diabetes, obesity, high blood pressure, coronary heart disease, COPD, asthma, cancer, high cholesterol and depression) were each scored 0, 1 or 2 by national percentile and added up into a Chronic Disease Index from 0 to 18. Low is 0 to 5, medium is 6 to 12, and high is 13 to 18. A gradient boosting model in SAS® Viya then learned to predict the class from health behaviors and social factors, reaching an AUC of 0.977 on held-out tracts.</p>
+    <p class="small">Data: CDC PLACES census tract data, 2025 release. Kentucky and Pennsylvania are not in the modeled data. Predictions are for research and planning, not for individual medical decisions.</p>
+  </section>
+</main>
+
+<script src="topojson-client.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

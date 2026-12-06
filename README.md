@@ -5,6 +5,8 @@
 *The Curiosity Cup 2026 — A Global SAS® Student Competition*
 Team **Data Fusionist**: Muna Kandel, Siyapze Ngongo Mafeu Pousseu · Lamar University
 
+**Try it:** [Chronic disease risk explorer](https://munakandel.github.io/Chronic-disease-Risk-Mapping/). Pick any state and county to see the model's prediction for every census tract.
+
 ---
 
 ## Overview
